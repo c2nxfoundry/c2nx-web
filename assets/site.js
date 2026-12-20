@@ -1,6 +1,6 @@
 /* C2NX site behaviour. No dependencies, no network requests.
    1. Hero dock (home): crosshair glides to the top-left and shrinks; title slides to top-centre.
-   2. Click sound: synthesized "ting" (Web Audio), toggle stored per browser.
+   2. Click sound: synthesized "ting" (Web Audio), opt-in (off by default), stored per browser; never delays navigation.
    3. Section reveals, FIG labels, target-lock card brackets, Austin/Zulu clock. */
 (() => {
   "use strict";
@@ -111,7 +111,7 @@
 
   /* ---------- 2. Click sound ---------- */
   let ctx = null;
-  let soundOn = store.get("c2nx-sound") !== "off";
+  let soundOn = store.get("c2nx-sound") === "on";
   function ting(kind) {
     if (!soundOn) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -152,14 +152,6 @@
       if (e.target.closest(".sound-toggle")) return;
       const a = e.target.closest("a, button");
       ting(a ? "hard" : "soft");
-      // Give the ting time to sound before an in-site page change.
-      if (!soundOn || !a || a.tagName !== "A" || e.defaultPrevented) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank" || a.hasAttribute("download")) return;
-      const url = new URL(a.href, location.href);
-      const samePage = url.pathname === location.pathname && url.hash;
-      if (url.origin !== location.origin || samePage) return;
-      e.preventDefault();
-      setTimeout(() => { location.href = url.href; }, 140);
     });
   }
 
